@@ -45,7 +45,7 @@
     if (!/^\d{10,15}$/.test(digits) || digits.startsWith("0")) return "";
     const when = slot?.starts_at ? formatDate(slot.starts_at) : "الموعد المتفق عليه";
     const message = "أهلاً " + booking.customer_name + " 🌟\n" +
-      "تم تأكيد حجز جلستك مع Marco Live Coach بنجاح.\n" +
+      "تم تأكيد حجز جلستك مع Marco Life Coach بنجاح.\n" +
       "موعد الجلسة: " + when + "\n" +
       "نتشرف بيك ونتمنى لك تجربة موفقة!";
     return "https://wa.me/" + digits + "?text=" + encodeURIComponent(message);
