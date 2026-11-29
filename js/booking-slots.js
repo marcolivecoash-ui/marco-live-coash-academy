@@ -10,7 +10,8 @@
   const timeFmt = new Intl.DateTimeFormat("en-GB", { hour:"2-digit", minute:"2-digit", hour12:true });
   function labelFor(slot) {
     const start = new Date(slot.starts_at), end = new Date(slot.ends_at);
-    return dateFmt.format(start) + " · " + timeFmt.format(start) + " – " + timeFmt.format(end) + " · " + Number(slot.price_egp).toLocaleString("en-US") + " EGP";
+    const mode = slot.session_mode === "offline" ? "Offline" : "Online";
+    return mode + " · " + dateFmt.format(start) + " · " + timeFmt.format(start) + " – " + timeFmt.format(end) + " · " + Number(slot.price_egp).toLocaleString("en-US") + " EGP" + (slot.location ? " · " + slot.location : "");
   }
   async function load() {
     root.innerHTML = '<div class="slot-empty">جاري تحميل المواعيد المتاحة...</div>';
@@ -20,7 +21,7 @@
       return;
     }
     const { data, error } = await client.from("availability_slots")
-      .select("id,starts_at,ends_at,price_egp")
+      .select("id,starts_at,ends_at,price_egp,session_mode,location")
       .eq("status","available").gte("starts_at",new Date().toISOString()).order("starts_at",{ascending:true});
     if (error) {
       root.innerHTML = '<div class="slot-empty">تعذر تحميل المواعيد: '+escapeHtml(error.message)+'</div>';
@@ -30,9 +31,19 @@
       root.innerHTML = '<div class="slot-empty">لا توجد مواعيد متاحة حاليًا. يرجى العودة لاحقًا.</div>';
       return;
     }
-    root.innerHTML = data.map(slot => {
-      const label = labelFor(slot);
-      return '<label class="available-slot"><input type="radio" name="available_slot" value="'+escapeHtml(slot.id)+'" data-label="'+escapeHtml(label)+'" data-date="'+new Date(slot.starts_at).toISOString().slice(0,10)+'"><span class="available-slot-card"><strong>'+escapeHtml(dateFmt.format(new Date(slot.starts_at)))+'</strong><span>'+escapeHtml(timeFmt.format(new Date(slot.starts_at)))+' – '+escapeHtml(timeFmt.format(new Date(slot.ends_at)))+'</span><span class="slot-price">'+Number(slot.price_egp).toLocaleString("en-US")+' EGP</span></span></label>';
+    const groups = [
+      {mode:"online", title:"Online Sessions – جلسات أونلاين"},
+      {mode:"offline", title:"Offline Sessions – جلسات أوفلاين"}
+    ];
+    root.innerHTML = groups.map(group => {
+      const slots = data.filter(slot => (slot.session_mode || "online") === group.mode);
+      if (!slots.length) return "";
+      const cards = slots.map(slot => {
+        const label = labelFor(slot);
+        const place = slot.location ? '<span>'+escapeHtml(slot.location)+'</span>' : "";
+        return '<label class="available-slot"><input type="radio" name="available_slot" value="'+escapeHtml(slot.id)+'" data-label="'+escapeHtml(label)+'" data-date="'+new Date(slot.starts_at).toISOString().slice(0,10)+'"><span class="available-slot-card"><strong>'+escapeHtml(dateFmt.format(new Date(slot.starts_at)))+'</strong><span>'+escapeHtml(timeFmt.format(new Date(slot.starts_at)))+' – '+escapeHtml(timeFmt.format(new Date(slot.ends_at)))+'</span>'+place+'<span class="slot-price">'+Number(slot.price_egp).toLocaleString("en-US")+' EGP</span></span></label>';
+      }).join("");
+      return '<section class="session-mode-group" style="grid-column:1/-1"><h3 style="margin:8px 0 16px">'+group.title+'</h3><div class="available-slots">'+cards+'</div></section>';
     }).join("");
   }
   root.addEventListener("change", event => {
