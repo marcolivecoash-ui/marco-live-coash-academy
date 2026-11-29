@@ -79,7 +79,9 @@ document.addEventListener("DOMContentLoaded", () => {
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     if (document.body) document.body.dir = lang === "ar" ? "rtl" : "ltr";
     document.querySelectorAll("[data-en][data-ar]").forEach((element) => {
-      element.textContent = lang === "ar" ? element.dataset.ar : element.dataset.en;
+      const translated = lang === "ar" ? element.dataset.ar : element.dataset.en;
+      if (element.hasAttribute("data-content-key")) element.innerHTML = translated;
+      else element.textContent = translated;
     });
     if (langBtn) langBtn.textContent = lang === "ar" ? "English" : "العربية";
     localStorage.setItem("marco-language", lang);
