@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
       authScript.src = "js/auth.js";
       authScript.onload = () => {
         const editorScript = document.createElement("script");
-        editorScript.src = "js/inline-editor.js";
+        editorScript.src = "js/inline-editor.js?v=20261129-1648";
         document.body.appendChild(editorScript);
       };
       document.body.appendChild(authScript);
