@@ -47,6 +47,7 @@
     const message = "أهلاً " + booking.customer_name + " 🌟\n" +
       "تم تأكيد حجز جلستك مع Marco Life Coach بنجاح.\n" +
       "موعد الجلسة: " + when + "\n" +
+      (slot?.session_mode === "offline" ? "نوع الجلسة: Offline\nالمكان: " : "نوع الجلسة: Online\nرابط الجلسة: ") + (slot?.location || "سيتم إرسال التفاصيل لاحقًا") + "\n" +
       "نتشرف بيك ونتمنى لك تجربة موفقة!";
     return "https://wa.me/" + digits + "?text=" + encodeURIComponent(message);
   }
@@ -54,7 +55,7 @@
   async function loadSlots() {
     list.innerHTML = '<div class="admin-empty">جاري تحميل المواعيد...</div>';
     const { data, error } = await client.from("availability_slots")
-      .select("id,starts_at,ends_at,price_egp,status,created_at")
+      .select("id,starts_at,ends_at,price_egp,status,created_at,session_mode,location")
       .order("starts_at", { ascending:true });
     if (error) {
       list.innerHTML = '<div class="admin-empty">تعذر تحميل المواعيد.</div>';
@@ -74,7 +75,8 @@
       return `<article class="slot-item">
         <div class="slot-meta">
           <strong>${escapeHtml(formatDate(slot.starts_at))}</strong>
-          <small>ينتهي: ${escapeHtml(formatDate(slot.ends_at))} · ${Number(slot.price_egp).toLocaleString("en-US")} EGP</small>
+          <small>${slot.session_mode === "offline" ? "Offline – أوفلاين" : "Online – أونلاين"} · ينتهي: ${escapeHtml(formatDate(slot.ends_at))} · ${Number(slot.price_egp).toLocaleString("en-US")} EGP</small>
+          <small>المكان / الرابط: ${escapeHtml(slot.location || "لم يتم تحديده للموعد القديم")}</small>
           <span class="slot-status">${statusLabel}</span>
         </div>
         <div class="slot-actions">
@@ -93,7 +95,9 @@
     const start = new Date(startValue);
     const end = new Date(endValue);
     const price = Number($("slotPrice").value);
-    if (!(start < end) || !Number.isFinite(price) || price <= 0) {
+    const sessionMode = $("slotMode").value;
+    const locationValue = $("slotLocation").value.trim();
+    if (!(start < end) || !Number.isFinite(price) || price <= 0 || !locationValue || !["online","offline"].includes(sessionMode)) {
       formMessage.textContent = "تأكد من صحة وقت البداية والنهاية والسعر.";
       return;
     }
@@ -104,6 +108,8 @@
       starts_at: start.toISOString(),
       ends_at: end.toISOString(),
       price_egp: price,
+      session_mode: sessionMode,
+      location: locationValue,
       status: "available"
     });
     button.disabled = false;
@@ -144,7 +150,7 @@
     if (!bookingList) return;
     bookingList.innerHTML = '<div class="admin-empty">جاري تحميل طلبات الحجز...</div>';
     const { data, error } = await client.from("booking_requests")
-      .select("id,customer_name,customer_email,customer_phone,session_type,details,status,created_at,payment_receipt_path,receipt_check_status,availability_slots(starts_at,ends_at,price_egp)")
+      .select("id,customer_name,customer_email,customer_phone,session_type,details,status,created_at,payment_receipt_path,receipt_check_status,availability_slots(starts_at,ends_at,price_egp,session_mode,location)")
       .order("created_at", { ascending:false });
     if (error) {
       bookingList.innerHTML = '<div class="admin-empty">تعذر تحميل طلبات الحجز.</div>';
@@ -178,6 +184,7 @@
           <strong>${escapeHtml(booking.customer_name)} · ${escapeHtml(booking.session_type)}</strong>
           <small>${escapeHtml(booking.customer_email)} · ${escapeHtml(booking.customer_phone)}</small>
           <small>الموعد: ${slot.starts_at ? escapeHtml(formatDate(slot.starts_at)) : "غير متاح"} · السعر: ${slot.price_egp == null ? "—" : Number(slot.price_egp).toLocaleString("en-US") + " EGP"}</small>
+          <small>النوع: ${slot.session_mode === "offline" ? "Offline – أوفلاين" : "Online – أونلاين"} · المكان / الرابط: ${escapeHtml(slot.location || "غير محدد")}</small>
           ${booking.details ? `<small>التفاصيل: ${escapeHtml(booking.details)}</small>` : ""}
           ${receiptLink}
           <span class="slot-status">${labels[booking.status] || escapeHtml(booking.status)}</span>
