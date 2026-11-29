@@ -1610,3 +1610,8 @@ html[dir="ltr"] .hero-feature{text-align:left;direction:ltr}
     line-height:1.2;
   }
 }
+
+
+/* Brand lockup: exactly two lines, Marco / life coach */
+.site-header .header-inner > .logo{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;line-height:1.08!important;white-space:normal!important}
+.site-header .header-inner > .logo span{display:block!important;width:max-content!important;max-width:none!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;line-height:1.08!important;font-size:.78em!important;letter-spacing:0!important}
