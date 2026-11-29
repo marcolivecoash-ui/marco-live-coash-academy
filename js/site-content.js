@@ -21,7 +21,7 @@
     if(!value)return;
     document.querySelectorAll('[data-content-key="'+CSS.escape(item.content_key)+'"]').forEach(el=>{
      if(item.content_type==="image"){if(el.tagName==="IMG")el.src=value;else el.style.backgroundImage='url("'+value.replace(/["\\]/g,"")+'")';}
-     else if(item.content_type==="text")el.innerHTML=value;
+     else if(item.content_type==="text"){el.dataset.ar=item.value_ar||item.value_en||"";el.dataset.en=item.value_en||item.value_ar||"";el.innerHTML=value;}
     });
    });
   }catch(error){console.warn("Site content initialization failed:",error);}
