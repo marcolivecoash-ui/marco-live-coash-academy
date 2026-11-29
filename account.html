@@ -34,7 +34,7 @@
   </div></section>
 </main>
 <footer class="site-footer"><div class="container footer-inner"><a class="logo" href="index.html">Marco<span>life coach</span></a><p>© 2026 Marco Life Coach. All rights reserved.</p></div></footer>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=20261129-1648"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   const fillEmail = () => { if (window.marcoSupabase) window.marcoSupabase.auth.getUser().then(({data}) => { const field=document.getElementById("accountEmail"); if(field && data.user) field.value=data.user.email || ""; }); };
